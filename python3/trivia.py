@@ -1,28 +1,21 @@
 #!/usr/bin/env python3
 
+from random import randrange
+
+from question_deck import QuestionDeck
+
+
 class Game:
-    def __init__(self):
+    def __init__(self, question_deck=None):
         self.players = []
         self.places = [0] * 6
         self.purses = [0] * 6
         self.in_penalty_box = [0] * 6
 
-        self.pop_questions = []
-        self.science_questions = []
-        self.sports_questions = []
-        self.rock_questions = []
+        self.question_deck = question_deck if question_deck is not None else QuestionDeck()
 
         self.current_player = 0
         self.is_getting_out_of_penalty_box = False
-
-        for i in range(50):
-            self.pop_questions.append("Pop Question %s" % i)
-            self.science_questions.append("Science Question %s" % i)
-            self.sports_questions.append("Sports Question %s" % i)
-            self.rock_questions.append(self.create_rock_question(i))
-
-    def create_rock_question(self, index):
-        return "Rock Question %s" % index
 
     def is_playable(self):
         return self.how_many_players >= 2
@@ -75,10 +68,7 @@ class Game:
             self._ask_question()
 
     def _ask_question(self):
-        if self._current_category == 'Pop': print(self.pop_questions.pop(0))
-        if self._current_category == 'Science': print(self.science_questions.pop(0))
-        if self._current_category == 'Sports': print(self.sports_questions.pop(0))
-        if self._current_category == 'Rock': print(self.rock_questions.pop(0))
+        print(self.question_deck.draw(self._current_category))
 
     @property
     def _current_category(self):
@@ -143,11 +133,13 @@ class Game:
         return not (self.purses[self.current_player] == 6)
 
 
-from random import randrange
+def play(next_roll, next_answer_is_wrong):
+    """Joga uma partida completa com Chet, Pat e Sue.
 
-if __name__ == '__main__':
-    not_a_winner = False
-
+    next_roll() devolve o valor do dado (1 a 6) e
+    next_answer_is_wrong() devolve True quando a resposta deve ser errada.
+    Receber essas duas funcoes permite repetir a mesma partida nos testes.
+    """
     game = Game()
 
     game.add('Chet')
@@ -155,11 +147,19 @@ if __name__ == '__main__':
     game.add('Sue')
 
     while True:
-        game.roll(randrange(5) + 1)
+        game.roll(next_roll())
 
-        if randrange(9) == 7:
+        if next_answer_is_wrong():
             not_a_winner = game.wrong_answer()
         else:
             not_a_winner = game.was_correctly_answered()
 
-        if not not_a_winner: break
+        if not not_a_winner:
+            break
+
+
+if __name__ == '__main__':
+    play(
+        next_roll=lambda: randrange(5) + 1,
+        next_answer_is_wrong=lambda: randrange(9) == 7,
+    )
